@@ -268,9 +268,9 @@ export default function ProjectDetail({ projects, index, origin, onClose, onNavi
         <motion.div
           key="detail"
           className="fixed inset-0 z-[90]"
-          initial={{ clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }}
+          initial={{ clipPath: `circle(0% at ${origin.x}px ${origin.y}px)` }}
           animate={{ clipPath: `circle(150% at ${origin.x}px ${origin.y}px)` }}
-          exit={{ clipPath: `circle(0px at ${origin.x}px ${origin.y}px)` }}
+          exit={{ clipPath: `circle(0% at ${origin.x}px ${origin.y}px)` }}
           transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
           role="dialog"
           aria-modal="true"
@@ -328,7 +328,7 @@ function DetailBody({
   }, [onClose, goto]);
 
   return (
-    <div ref={scroller} tabIndex={-1} data-lenis-prevent className="h-full overflow-y-auto overflow-x-hidden overscroll-contain bg-ink outline-none">
+    <div ref={scroller} tabIndex={-1} data-lenis-prevent className="relative h-full overflow-y-auto overflow-x-hidden overscroll-contain bg-ink outline-none">
       {/* top bar */}
       <div className="sticky top-0 z-20 border-b border-white/5 bg-ink/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-3 md:px-10">

@@ -32,7 +32,8 @@ function textCloud(text: string, font: string, width: number, r: () => number) {
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
-  const g = c.getContext("2d")!;
+  // read back on the CPU: avoids a GPU stall from getImageData
+  const g = c.getContext("2d", { willReadFrequently: true })!;
   g.fillStyle = "#fff";
   g.textAlign = "center";
   g.textBaseline = "middle";

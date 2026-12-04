@@ -1,8 +1,8 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, MeshDistortMaterial, OrbitControls } from "@react-three/drei";
-import { useMemo, useRef } from "react";
+import { MeshDistortMaterial, OrbitControls } from "@react-three/drei";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { allSkills } from "@/data/skills";
 
@@ -20,25 +20,74 @@ function fibonacciSphere(n: number, r: number) {
   return pts;
 }
 
+type Label = { sprite: THREE.Sprite; base: THREE.Vector2 };
+
+/** Draw each skill as a pill on a canvas texture: cheap, and no extra React roots. */
+function makeLabels(): Label[] {
+  const font = getComputedStyle(document.body).getPropertyValue("--font-manrope").trim() || "sans-serif";
+  const px = 2; // supersample for crisp text
+  return allSkills.map((skill, i) => {
+    const c = document.createElement("canvas");
+    const g = c.getContext("2d")!;
+    g.font = `600 ${24 * px}px ${font}`;
+    const w = Math.ceil(g.measureText(skill).width) + 40 * px;
+    const h = 46 * px;
+    c.width = w;
+    c.height = h;
+    g.font = `600 ${24 * px}px ${font}`;
+    g.fillStyle = "rgba(13,15,26,0.78)";
+    g.strokeStyle = `${COLORS[i % COLORS.length]}88`;
+    g.lineWidth = 2 * px;
+    g.beginPath();
+    g.roundRect(px, px, w - 2 * px, h - 2 * px, h / 2);
+    g.fill();
+    g.stroke();
+    g.fillStyle = "#f4ede2";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(skill, w / 2, h / 2 + px);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
+    const sprite = new THREE.Sprite(mat);
+    const height = 0.26;
+    const base = new THREE.Vector2((w / h) * height, height);
+    sprite.scale.set(base.x, base.y, 1);
+    sprite.position.y = -0.2;
+    sprite.renderOrder = 2;
+    return { sprite, base };
+  });
+}
+
 function Cloud() {
   const group = useRef<THREE.Group>(null);
-  const labels = useRef<(HTMLDivElement | null)[]>([]);
   const points = useMemo(() => fibonacciSphere(allSkills.length, 2.35), []);
+  const labels = useMemo(() => makeLabels(), []);
+  const labelsRef = useRef(labels);
   const tmp = useMemo(() => new THREE.Vector3(), []);
+  const world = useMemo(() => new THREE.Vector3(), []);
+
+  useEffect(
+    () => () =>
+      labels.forEach(({ sprite }) => {
+        sprite.material.map?.dispose();
+        sprite.material.dispose();
+      }),
+    [labels],
+  );
 
   useFrame(({ camera }, dt) => {
     if (!group.current) return;
     group.current.rotation.y += dt * 0.12;
     const camDir = tmp.copy(camera.position).normalize();
     points.forEach((p, i) => {
-      const el = labels.current[i];
-      if (!el) return;
-      const world = p.clone().applyMatrix4(group.current!.matrixWorld);
-      const facing = world.normalize().dot(camDir); // -1 back .. 1 front
-      const o = THREE.MathUtils.mapLinear(facing, -1, 1, 0.12, 1);
-      el.style.opacity = o.toFixed(2);
-      el.style.transform = `scale(${(0.7 + o * 0.45).toFixed(2)})`;
-      el.style.filter = facing < -0.2 ? "blur(1.5px)" : "none";
+      const l = labelsRef.current[i];
+      const facing = world.copy(p).applyMatrix4(group.current!.matrixWorld).normalize().dot(camDir); // -1 back .. 1 front
+      const o = THREE.MathUtils.mapLinear(facing, -1, 1, 0.1, 1);
+      l.sprite.material.opacity = o;
+      const k = 0.7 + o * 0.45;
+      l.sprite.scale.set(l.base.x * k, l.base.y * k, 1);
     });
   });
 
@@ -50,28 +99,7 @@ function Cloud() {
             <sphereGeometry args={[0.035, 12, 12]} />
             <meshBasicMaterial color={COLORS[i % COLORS.length]} toneMapped={false} />
           </mesh>
-          <Html center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
-            <div
-              ref={(el) => {
-                labels.current[i] = el;
-              }}
-              style={{
-                whiteSpace: "nowrap",
-                padding: "4px 10px",
-                borderRadius: 999,
-                fontSize: 12,
-                fontWeight: 600,
-                fontFamily: "var(--font-manrope), sans-serif",
-                color: "#f4ede2",
-                background: "rgba(13,15,26,0.7)",
-                border: `1px solid ${COLORS[i % COLORS.length]}55`,
-                transition: "filter .2s",
-                marginTop: 22,
-              }}
-            >
-              {allSkills[i]}
-            </div>
-          </Html>
+          <primitive object={labels[i].sprite} />
         </group>
       ))}
     </group>

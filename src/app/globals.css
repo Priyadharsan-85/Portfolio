@@ -138,3 +138,8 @@ h3,
   background: linear-gradient(var(--color-amber), var(--color-coral));
   border-radius: 8px;
 }
+
+/* framer-motion measures scroll targets against the root; it needs a positioned root */
+html {
+  position: relative;
+}
