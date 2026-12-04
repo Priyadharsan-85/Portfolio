@@ -141,16 +141,36 @@ export default function Contact() {
       </div>
 
       <footer className="relative mx-auto mt-32 max-w-7xl px-6 md:px-10">
-        <div className="select-none overflow-hidden">
-          <motion.div
-            initial={{ y: "60%" }}
-            whileInView={{ y: "0%" }}
+        <div className="select-none overflow-hidden" aria-label="Priyadharsan">
+          <motion.svg
+            viewBox="0 0 1200 215"
+            className="block h-auto w-full"
+            aria-hidden
+            initial={{ y: "60%", opacity: 0 }}
+            whileInView={{ y: "0%", opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-            className="text-outline font-display text-[19vw] font-extrabold leading-[0.8] tracking-[-0.05em] lg:text-[14.5rem]"
           >
-            Priyadharsan
-          </motion.div>
+            <defs>
+              <linearGradient id="footer-name" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stopColor="#f4ede2" stopOpacity="0.14" />
+                <stop offset="55%" stopColor="#ffb547" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#ff5d73" stopOpacity="0.2" />
+              </linearGradient>
+            </defs>
+            {/* textLength stretches the word to exactly the container width, so it never wraps or clips */}
+            <text
+              x="2"
+              y="160"
+              textLength="1196"
+              lengthAdjust="spacingAndGlyphs"
+              fill="url(#footer-name)"
+              className="font-display"
+              style={{ fontSize: 190, fontWeight: 800, letterSpacing: "-0.03em" }}
+            >
+              Priyadharsan
+            </text>
+          </motion.svg>
         </div>
         <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 font-mono text-xs text-mute md:flex-row">
           <span>© {new Date().getFullYear()} {profile.name}</span>

@@ -9,7 +9,7 @@
 
 | Section | What it does |
 | --- | --- |
-| **Hero** | A 3D avatar built from my actual photo: the cut-out is lifted into real depth (body volume + face mesh relief), so it turns with your cursor, breathes, materialises on load and ripples where you click. It stands on a glowing platform next to a holographic screen that cycles my featured repos; the camera dollies as you scroll. |
+| **Hero** | An interactive particle sculpture: 7,000 glowing particles that morph between `</>`, a globe, a DNA helix, a knot and my initials. They scatter away from your cursor, morph on click and burst apart as you scroll down. |
 | **About** | Scroll-scrubbed bio text, count-up stats, a 3D tilt photo card, experience, education and highlights. |
 | **Work** | Featured GitHub projects in a pinned, horizontally scrolling gallery of 3D tilt cards (stars, language and last push pulled live from the GitHub API, revalidated hourly). Click a card to open its case study: the problem, what it does, an animated architecture diagram with data flowing along each connection, and app screenshots in device frames. |
 | **Stack** | A draggable 3D sphere of technologies around a distorted glowing core. |
@@ -36,7 +36,6 @@ All content lives in `src/data/`:
 
 **Adding screenshots to a project:** drop images into `public/projects/<repo>/` and list them under that repo's `shots` in `projectDetails.ts` (`device` is `desktop`, `mobile` or `terminal`).
 
-**Regenerating the avatar** (e.g. with a new photo): `scripts/make_avatar.py` segments the photo with MediaPipe, builds a depth map and writes `public/avatar/me-color.webp` + `me-depth.png`. See the docstring at the top of the script for dependencies and model downloads. The shader that renders it is `src/components/three/MeAvatar.tsx`.
 
 ## Environment variables
 
