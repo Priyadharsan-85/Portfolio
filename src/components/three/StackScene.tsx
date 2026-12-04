@@ -51,7 +51,7 @@ function makeLabels(): Label[] {
     tex.anisotropy = 4;
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
     const sprite = new THREE.Sprite(mat);
-    const height = 0.26;
+    const height = 0.21;
     const base = new THREE.Vector2((w / h) * height, height);
     sprite.scale.set(base.x, base.y, 1);
     sprite.position.y = -0.2;
@@ -86,7 +86,7 @@ function Cloud() {
       const facing = world.copy(p).applyMatrix4(group.current!.matrixWorld).normalize().dot(camDir); // -1 back .. 1 front
       const o = THREE.MathUtils.mapLinear(facing, -1, 1, 0.1, 1);
       l.sprite.material.opacity = o;
-      const k = 0.7 + o * 0.45;
+      const k = 0.8 + o * 0.2;
       l.sprite.scale.set(l.base.x * k, l.base.y * k, 1);
     });
   });
