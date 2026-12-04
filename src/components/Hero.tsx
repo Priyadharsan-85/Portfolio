@@ -32,8 +32,7 @@ export default function Hero() {
     return () => clearInterval(id);
   }, []);
 
-  // "Priya" / "dharsan" on two lines
-  const lines = [profile.firstName.slice(0, 5), profile.firstName.slice(5)];
+  const letters = profile.firstName.split("");
 
   return (
     <section ref={ref} id="home" className="relative min-h-[100svh] overflow-hidden">
@@ -52,25 +51,29 @@ export default function Hero() {
             Hello, I&apos;m G.
           </motion.p>
 
-          <h1 className="font-display text-[11.5vw] font-extrabold leading-[0.9] tracking-[-0.04em] lg:text-[5.6vw] xl:text-[5rem]">
+          <h1 className="whitespace-nowrap font-display text-[12.5vw] font-bold leading-[0.95] tracking-[-0.04em] lg:text-[6.9vw] xl:text-[5.5rem]">
             <span className="sr-only">{profile.name}</span>
-            {lines.map((line, li) => (
-              <span key={li} aria-hidden className="block whitespace-nowrap">
-                {line.split("").map((l, i) => (
-                  <span key={i} className="inline-block overflow-hidden pb-[0.06em] align-bottom">
-                    <motion.span
-                      className={`inline-block ${li === 1 ? "text-sunset" : ""}`}
-                      initial={{ y: "110%", rotateX: -80 }}
-                      animate={{ y: 0, rotateX: 0 }}
-                      transition={{ duration: 1, delay: 0.4 + (li * 5 + i) * 0.045, ease }}
-                      whileHover={{ y: -12, transition: { duration: 0.2 } }}
-                    >
-                      {l}
-                    </motion.span>
-                  </span>
-                ))}
-              </span>
-            ))}
+            <span aria-hidden className="inline-block">
+              {letters.map((l, i) => (
+                <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+                  <motion.span
+                    className="inline-block bg-clip-text text-transparent"
+                    // one continuous sunset gradient across the whole word
+                    style={{
+                      backgroundImage: "linear-gradient(100deg, #f4ede2 0%, #ffd27a 30%, #ffb547 55%, #ff6b4a 80%, #ff5d73 100%)",
+                      backgroundSize: `${letters.length * 100}% 100%`,
+                      backgroundPosition: `${(i / (letters.length - 1)) * 100}% 0`,
+                    }}
+                    initial={{ y: "110%", rotateX: -80 }}
+                    animate={{ y: 0, rotateX: 0 }}
+                    transition={{ duration: 1, delay: 0.4 + i * 0.045, ease }}
+                    whileHover={{ y: -10, transition: { duration: 0.2 } }}
+                  >
+                    {l}
+                  </motion.span>
+                </span>
+              ))}
+            </span>
           </h1>
 
           <div className="mt-6 flex h-9 items-center gap-3 overflow-hidden text-lg text-cream/80 md:text-2xl">
@@ -137,7 +140,7 @@ export default function Hero() {
         >
           <HeroScene progress={scrollYProgress} active={inView} />
           <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.3em] text-mute">
-            tap me · I wave back
+            tap me · send a ripple
           </div>
         </motion.div>
       </div>

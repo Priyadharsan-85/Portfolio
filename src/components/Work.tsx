@@ -2,11 +2,12 @@
 
 import { motion, useScroll, useSpring, useTransform, useVelocity } from "framer-motion";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { FiArrowUpRight, FiGithub, FiStar } from "react-icons/fi";
+import { FiArrowUpRight, FiGithub, FiPlus, FiStar } from "react-icons/fi";
 import type { GitHubSummary, ProjectWithStats } from "@/lib/github";
 import { GITHUB_USERNAME, profile } from "@/data/profile";
 import SectionHeading from "./ui/SectionHeading";
 import TiltCard from "./ui/TiltCard";
+import ProjectDetail from "./ProjectDetail";
 
 const LANG_COLORS: Record<string, string> = {
   TypeScript: "#7aa2ff",
@@ -30,12 +31,23 @@ function timeAgo(iso: string | null) {
   return `${Math.floor(days / 365)}y ago`;
 }
 
-function ProjectCard({ p, i }: { p: ProjectWithStats; i: number }) {
+function ProjectCard({ p, i, onOpen }: { p: ProjectWithStats; i: number; onOpen: (e: { clientX: number; clientY: number }) => void }) {
   const updated = timeAgo(p.pushedAt);
   return (
     <TiltCard className="h-full rounded-[28px]" max={8}>
       <article
-        className="group relative flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-ink-2/80 p-7 md:p-8"
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${p.title} case study`}
+        onClick={onOpen}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            const r = e.currentTarget.getBoundingClientRect();
+            onOpen({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 });
+          }
+        }}
+        className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[28px] border border-line bg-ink-2/80 p-7 outline-none transition-colors hover:border-white/20 focus-visible:border-amber md:p-8"
         style={{ transformStyle: "preserve-3d" }}
       >
         <div
@@ -50,6 +62,7 @@ function ProjectCard({ p, i }: { p: ProjectWithStats; i: number }) {
               href={p.url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
               aria-label={`${p.title} on GitHub`}
               className="flex h-10 w-10 items-center justify-center rounded-full border border-line transition-colors hover:border-amber hover:text-amber"
             >
@@ -60,6 +73,7 @@ function ProjectCard({ p, i }: { p: ProjectWithStats; i: number }) {
                 href={p.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 aria-label={`${p.title} live`}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-cream text-ink transition-colors hover:bg-amber"
               >
@@ -104,7 +118,13 @@ function ProjectCard({ p, i }: { p: ProjectWithStats; i: number }) {
               <FiStar /> {p.stars}
             </span>
           )}
-          {updated && <span className="ml-auto">pushed {updated}</span>}
+          {updated && <span>pushed {updated}</span>}
+          <span className="ml-auto flex items-center gap-2 text-cream transition-colors group-hover:text-amber">
+            <span className="hidden sm:inline">Case study</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line transition-all duration-500 group-hover:rotate-90 group-hover:border-amber group-hover:bg-amber group-hover:text-ink">
+              <FiPlus />
+            </span>
+          </span>
         </div>
       </article>
     </TiltCard>
@@ -175,6 +195,8 @@ export default function Work({ data }: { data: GitHubSummary }) {
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  const [origin, setOrigin] = useState({ x: 0, y: 0 });
 
   useLayoutEffect(() => {
     if (!pinned) return;
@@ -225,7 +247,14 @@ export default function Work({ data }: { data: GitHubSummary }) {
                 transition={{ duration: 0.8, delay: pinned ? Math.min(i, 3) * 0.08 : 0, ease: [0.22, 1, 0.36, 1] }}
                 className={pinned ? "h-[64vh] min-h-[460px] w-[400px] shrink-0 xl:w-[440px]" : "min-h-[400px]"}
               >
-                <ProjectCard p={p} i={i} />
+                <ProjectCard
+                  p={p}
+                  i={i}
+                  onOpen={(e) => {
+                    setOrigin({ x: e.clientX, y: e.clientY });
+                    setOpenIdx(i);
+                  }}
+                />
               </motion.div>
             ))}
             {pinned && (
@@ -245,6 +274,14 @@ export default function Work({ data }: { data: GitHubSummary }) {
           </motion.div>
         </div>
       </div>
+
+      <ProjectDetail
+        projects={data.projects}
+        index={openIdx}
+        origin={origin}
+        onClose={() => setOpenIdx(null)}
+        onNavigate={setOpenIdx}
+      />
     </section>
   );
 }

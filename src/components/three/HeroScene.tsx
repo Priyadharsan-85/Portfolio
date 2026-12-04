@@ -1,11 +1,11 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Float, Sparkles } from "@react-three/drei";
+import { Float, Sparkles } from "@react-three/drei";
 import type { MotionValue } from "framer-motion";
 import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
-import Avatar from "./Avatar";
+import MeAvatar from "./MeAvatar";
 import { pointer } from "./pointer";
 
 function useGlowTexture(color: string) {
@@ -151,12 +151,12 @@ function HoloPanel() {
       h.texture.needsUpdate = true;
     }
     if (!ref.current) return;
-    ref.current.position.y = 1.62 + Math.sin(t * 1.3) * 0.03;
+    ref.current.position.y = 1.5 + Math.sin(t * 1.3) * 0.03;
     ref.current.rotation.y = -0.5 + Math.sin(t * 0.6) * 0.04;
   });
 
   return (
-    <group ref={ref} position={[0.7, 1.62, 0.4]} rotation={[0, -0.5, 0]}>
+    <group ref={ref} position={[0.92, 1.5, 0.55]} rotation={[0, -0.5, 0]}>
       <mesh>
         <planeGeometry args={[0.66, 0.43]} />
         <meshBasicMaterial map={holo.texture} transparent toneMapped={false} side={THREE.DoubleSide} depthWrite={false} />
@@ -170,25 +170,25 @@ function FloatingShapes() {
   return (
     <>
       <Float speed={2} rotationIntensity={1.5} floatIntensity={1.2}>
-        <mesh position={[-0.72, 2.2, -0.7]}>
+        <mesh position={[-1.0, 1.95, -0.5]}>
           <torusKnotGeometry args={[0.13, 0.04, 96, 12]} />
           <meshStandardMaterial color="#ffb547" emissive="#ff7a2a" emissiveIntensity={0.6} metalness={0.5} roughness={0.2} />
         </mesh>
       </Float>
       <Float speed={1.5} rotationIntensity={2} floatIntensity={1.5}>
-        <mesh position={[-0.62, 0.75, 0.2]}>
+        <mesh position={[-0.95, 0.6, 0.3]}>
           <icosahedronGeometry args={[0.14, 0]} />
           <meshStandardMaterial color="#7aa2ff" wireframe emissive="#7aa2ff" emissiveIntensity={1} />
         </mesh>
       </Float>
       <Float speed={2.4} rotationIntensity={2} floatIntensity={1}>
-        <mesh position={[0.95, 0.55, -0.3]}>
+        <mesh position={[1.0, 0.45, -0.2]}>
           <octahedronGeometry args={[0.12, 0]} />
           <meshStandardMaterial color="#ff6b4a" emissive="#ff6b4a" emissiveIntensity={0.5} flatShading />
         </mesh>
       </Float>
       <Float speed={1.8} rotationIntensity={1} floatIntensity={2}>
-        <mesh position={[0.7, 2.3, -0.6]}>
+        <mesh position={[0.5, 2.35, -0.6]}>
           <sphereGeometry args={[0.06, 24, 16]} />
           <meshStandardMaterial color="#5ef2c6" emissive="#5ef2c6" emissiveIntensity={1.2} />
         </mesh>
@@ -202,16 +202,16 @@ function Rig({ progress }: { progress?: MotionValue<number> }) {
   useFrame(({ camera, size }, dt) => {
     const narrow = size.width < 700;
     const p = progress?.get() ?? 0;
-    const baseZ = narrow ? 4.9 : 4.0;
+    const baseZ = narrow ? 5.6 : 4.7;
     camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.x * 0.25, 3, dt);
     camera.position.y = THREE.MathUtils.damp(camera.position.y, 1.35 + pointer.y * 0.12 + p * 0.6, 3, dt);
     camera.position.z = THREE.MathUtils.damp(camera.position.z, baseZ + p * 1.6, 3, dt);
-    camera.lookAt(0.12, 1.2 + p * 0.3, 0);
-    if (group.current) group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, p * 1.4, 4, dt);
+    camera.lookAt(0.15, 1.12 + p * 0.25, 0);
+    if (group.current) group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, p * 0.5, 4, dt);
   });
   return (
     <group ref={group}>
-      <Avatar />
+      <MeAvatar />
       <HoloPanel />
       <FloatingShapes />
     </group>
@@ -221,7 +221,6 @@ function Rig({ progress }: { progress?: MotionValue<number> }) {
 export default function HeroScene({ progress, active = true }: { progress?: MotionValue<number>; active?: boolean }) {
   return (
     <Canvas
-      shadows
       dpr={[1, 1.75]}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 1.35, 4.4], fov: 32 }}
@@ -229,7 +228,7 @@ export default function HeroScene({ progress, active = true }: { progress?: Moti
     >
       <ambientLight intensity={0.45} color="#9aa3c8" />
       {/* golden-hour key light, like the photo */}
-      <directionalLight position={[3, 4, 3]} intensity={2.6} color="#ffb070" castShadow shadow-mapSize={[1024, 1024]} />
+      <directionalLight position={[3, 4, 3]} intensity={2.6} color="#ffb070" />
       {/* cool rim */}
       <directionalLight position={[-3, 3, -3]} intensity={2.2} color="#7aa2ff" />
       <pointLight position={[0, 0.3, 1.2]} intensity={1.2} color="#ff8a5c" distance={4} />
@@ -238,7 +237,8 @@ export default function HeroScene({ progress, active = true }: { progress?: Moti
         <Rig progress={progress} />
         <Platform />
         <Sparkles count={60} scale={[4, 3, 2]} position={[0, 1.4, -0.5]} size={2.2} speed={0.35} color="#ffcf8a" />
-        <ContactShadows position={[0, 0.005, 0]} opacity={0.6} scale={3} blur={2.4} far={2} color="#000000" />
+        {/* embers rising from where the avatar dissolves into the platform */}
+        <Sparkles count={45} scale={[1.5, 0.7, 0.6]} position={[0, 0.45, 0.15]} size={3} speed={0.8} color="#ffb547" noise={0.6} />
       </Suspense>
     </Canvas>
   );

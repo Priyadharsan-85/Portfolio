@@ -32,7 +32,7 @@ export default function Cursor() {
   return (
     <motion.div
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[70] rounded-full mix-blend-difference"
+      className="pointer-events-none fixed left-0 top-0 z-[100] rounded-full mix-blend-difference"
       style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
       animate={{ width: hover ? 56 : 14, height: hover ? 56 : 14, backgroundColor: hover ? "#ffb547" : "#f4ede2" }}
       transition={{ type: "spring", stiffness: 300, damping: 25 }}

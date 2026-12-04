@@ -9,9 +9,9 @@
 
 | Section | What it does |
 | --- | --- |
-| **Hero** | A procedural 3D avatar (modelled on my photo: curly hair, rectangular glasses, beard, cream polo, watch) standing on a glowing platform, presenting a holographic screen that cycles my featured repos. The head and eyes follow your cursor, it blinks and breathes, and it waves when you click it. The camera dollies and the scene turns as you scroll. |
+| **Hero** | A 3D avatar built from my actual photo: the cut-out is lifted into real depth (body volume + face mesh relief), so it turns with your cursor, breathes, materialises on load and ripples where you click. It stands on a glowing platform next to a holographic screen that cycles my featured repos; the camera dollies as you scroll. |
 | **About** | Scroll-scrubbed bio text, count-up stats, a 3D tilt photo card, experience, education and highlights. |
-| **Work** | Featured GitHub projects in a pinned, horizontally scrolling gallery of 3D tilt cards. Stars, primary language and last push are pulled live from the GitHub API (revalidated hourly), with a language-mix bar across all public repos. |
+| **Work** | Featured GitHub projects in a pinned, horizontally scrolling gallery of 3D tilt cards (stars, language and last push pulled live from the GitHub API, revalidated hourly). Click a card to open its case study: the problem, what it does, an animated architecture diagram with data flowing along each connection, and app screenshots in device frames. |
 | **Stack** | A draggable 3D sphere of technologies around a distorted glowing core. |
 | **Contact** | Web3Forms contact form with floating labels, magnetic buttons and links. |
 
@@ -31,9 +31,12 @@ All content lives in `src/data/`:
 
 - `profile.ts` — name, bio, stats, experience, education, links
 - `projects.ts` — featured repos (the GitHub API fills in stars/language/last push)
+- `projectDetails.ts` — case-study content per repo: problem, highlights, architecture diagram (nodes on a column/row grid + edges) and screenshots
 - `skills.ts` — tech stack groups (drives the marquee and the 3D sphere)
 
-The avatar is in `src/components/three/Avatar.tsx`; colours at the top of the file match the reference photo.
+**Adding screenshots to a project:** drop images into `public/projects/<repo>/` and list them under that repo's `shots` in `projectDetails.ts` (`device` is `desktop`, `mobile` or `terminal`).
+
+**Regenerating the avatar** (e.g. with a new photo): `scripts/make_avatar.py` segments the photo with MediaPipe, builds a depth map and writes `public/avatar/me-color.webp` + `me-depth.png`. See the docstring at the top of the script for dependencies and model downloads. The shader that renders it is `src/components/three/MeAvatar.tsx`.
 
 ## Environment variables
 
