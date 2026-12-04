@@ -1,18 +1,21 @@
 import Hero from "@/components/Hero";
 import About from "@/components/About";
-import Skills from "@/components/Skills";
-import Experience from "@/components/Experience";
-import Projects from "@/components/Projects";
+import Work from "@/components/Work";
+import Stack from "@/components/Stack";
 import Contact from "@/components/Contact";
+import { getGitHubSummary } from "@/lib/github";
 
-export default function Home() {
+// Re-fetch GitHub stats at most once an hour.
+export const revalidate = 3600;
+
+export default async function Home() {
+  const github = await getGitHubSummary();
   return (
-    <main className="min-h-screen bg-background flex flex-col items-center overflow-hidden">
+    <main className="relative">
       <Hero />
       <About />
-      <Skills />
-      <Experience />
-      <Projects />
+      <Work data={github} />
+      <Stack />
       <Contact />
     </main>
   );

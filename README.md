@@ -1,80 +1,52 @@
 <div align="center">
-  <h1 align="center">PORTFOLIO // G PRIYADHARSAN</h1>
-  <p align="center">
-    <strong>A high-performance, brutalist-inspired frontend architecture.</strong>
-    <br />
-    No fluff. Just clean code, raw aesthetics, and high impact.
-  </p>
+  <h1>G Priyadharsan — Portfolio</h1>
+  <p><strong>An interactive 3D portfolio built with Next.js, React Three Fiber and Framer Motion.</strong></p>
 </div>
 
 ---
 
-## ⚡ The Architecture
+## What's inside
 
-This isn't just a basic web page. It's a precisely engineered digital environment built to load instantly and scale infinitely. Combining the raw power of **Next.js** with highly optimized **Framer Motion** physics, this portfolio ensures that every scroll, hover, and interaction feels physical, responsive, and deeply deliberate.
+| Section | What it does |
+| --- | --- |
+| **Hero** | A procedural 3D avatar (modelled on my photo: curly hair, rectangular glasses, beard, cream polo, watch) standing on a glowing platform, presenting a holographic screen that cycles my featured repos. The head and eyes follow your cursor, it blinks and breathes, and it waves when you click it. The camera dollies and the scene turns as you scroll. |
+| **About** | Scroll-scrubbed bio text, count-up stats, a 3D tilt photo card, experience, education and highlights. |
+| **Work** | Featured GitHub projects in a pinned, horizontally scrolling gallery of 3D tilt cards. Stars, primary language and last push are pulled live from the GitHub API (revalidated hourly), with a language-mix bar across all public repos. |
+| **Stack** | A draggable 3D sphere of technologies around a distorted glowing core. |
+| **Contact** | Web3Forms contact form with floating labels, magnetic buttons and links. |
 
-### 🛠 The Arsenal (Tech Stack)
+Smooth scrolling is powered by **Lenis**; a custom cursor, scroll progress bar, film grain and an aurora background tie it together. Reduced-motion preferences are respected.
 
-| Category       | Technology                                                                                                  |
-|----------------|-------------------------------------------------------------------------------------------------------------|
-| **Core**       | [Next.js](https://nextjs.org) (App Router), [React.js](https://react.dev/), [TypeScript](https://www.typescriptlang.org/) |
-| **Styling**    | [Tailwind CSS](https://tailwindcss.com), Custom CSS variables for hyper-responsive UX theming                    |
-| **Animation**  | [Framer Motion](https://www.framer.com/motion/) for fluid Entrance behaviors and Spatial transitions           |
-| **Icons**      | [React Icons](https://react-icons.github.io/react-icons/) (Feather)                                         |
-| **Data Flow**  | Clean, statically typed JSON data structures for instant static generation (SSG)                                       |
-| **Contact**    | Serverless Drop-in API Engine via [Web3Forms](https://web3forms.com/)                                              |
+## Stack
 
----
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **3D:** three.js, @react-three/fiber, @react-three/drei
+- **Motion:** Framer Motion, Lenis
+- **Styling:** Tailwind CSS v4 — "golden hour" palette (dusk ink, amber, coral, periwinkle)
+- **Type:** Syne (display), Manrope (body), JetBrains Mono (labels)
 
-## 🔥 Core Features
+## Editing content
 
-* **Brutalist Design Matrix**: Heavy monochromatic dark tones disrupted by electric, high-contrast accent variables.
-* **Component-Level Motion**: Every section enters the viewport with calculated physics—not just for show, but to direct user visual focus.
-* **Zero-Latency Contact Protocol**: Fully functional, zero-backend contact form state logic with immediate error handling and visual success feedback.
-* **Data-Agnostic Structure**: Modifying your career history requires zero styling updates—everything dynamically renders from strict TypeScript models.
-* **100% Type-Safe Engine**: Enforced strict `any`-free TypeScript throughout all functional components and hooks.
-* **Pre-Optimized**: Zero active ESLint errors. Pre-rendered layout structure built specifically to target perfect 100/100 Lighthouse scores.
+All content lives in `src/data/`:
 
----
+- `profile.ts` — name, bio, stats, experience, education, links
+- `projects.ts` — featured repos (the GitHub API fills in stars/language/last push)
+- `skills.ts` — tech stack groups (drives the marquee and the 3D sphere)
 
-## 🚀 Deployment Protocol
+The avatar is in `src/components/three/Avatar.tsx`; colours at the top of the file match the reference photo.
 
-Want to run this machine locally? 
+## Environment variables
 
-### 1. Clone & Install
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | yes, for the contact form | Web3Forms access key |
+| `GITHUB_TOKEN` | no | Raises the GitHub API rate limit for the hourly stats refresh |
+
+## Run locally
+
 ```bash
-git clone https://github.com/Priyadharsan-85/portfolio.git
-cd portfolio
 npm install
-```
-
-### 2. Ignite the Core
-```bash
 npm run dev
 ```
-Open [http://localhost:3000](http://localhost:3000) to view your environment in the browser.
 
-### 3. Production Build
-Ready to ship it to production?
-```bash
-npm run build
-npm start
-```
-
----
-
-## 🌐 Live System
-
-Deploying this ecosystem is a 10-second, one-click process via platforms like **Vercel** or **Netlify**. Because it heavily utilizes the Next.js static asset optimizations, it will output a blazingly fast web client.
-
-1. Connect your GitHub repository to Vercel.
-2. Accept the default `Next.js` build configurations.
-3. Inject the web. Deploy.
-
----
-
-<div align="center">
-  <br />
-  <p>Engineered & Designed by <strong>G Priyadharsan</strong></p>
-  <p><em>Stay Brutal.</em></p>
-</div>
+Open http://localhost:3000. Production build: `npm run build && npm start`.

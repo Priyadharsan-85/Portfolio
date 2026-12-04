@@ -1,94 +1,145 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
+import { motion, useScroll, useSpring, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { profile } from "@/data/profile";
 
-const navLinks = [
+const links = [
   { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Experience", href: "#experience" },
-  { name: "Projects", href: "#projects" },
+  { name: "Work", href: "#work" },
+  { name: "Stack", href: "#stack" },
   { name: "Contact", href: "#contact" },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const [active, setActive] = useState("");
   const [time, setTime] = useState("");
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    const ids = links.map((l) => l.href.slice(1));
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
 
-      // Simple intersection logic for active links
-      const sections = navLinks.map((link) => link.href.substring(1));
-      let current = "";
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element && window.scrollY >= element.offsetTop - 200) {
-          current = section;
-        }
-      }
-      setActiveSection(current);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    const updateTime = () => {
-      const now = new Date();
-      setTime(now.toLocaleTimeString("en-US", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true }));
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-
+    const tick = () =>
+      setTime(
+        new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true }),
+      );
+    tick();
+    const t = setInterval(tick, 30_000);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      clearInterval(interval);
+      obs.disconnect();
+      clearInterval(t);
     };
   }, []);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b ${
-        scrolled
-          ? "bg-background/80 backdrop-blur-md border-border py-4"
-          : "bg-transparent border-transparent py-6"
-      }`}
-    >
-      <div className="container mx-auto px-6 md:px-12 flex items-center justify-between">
-        <Link href="/" className="text-2xl font-heading font-bold tracking-tighter">
-          <span className="text-accent">[</span>G Priyadharsan<span className="text-accent">]</span>
-        </Link>
+    <>
+      <motion.div
+        className="fixed left-0 right-0 top-0 z-[55] h-[2px] origin-left bg-gradient-to-r from-amber via-coral to-rose"
+        style={{ scaleX: progress }}
+      />
+      <motion.header
+        initial={{ y: -40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-0 top-4 z-50 flex justify-center px-4"
+      >
+        <nav className="glass flex w-full max-w-5xl items-center justify-between rounded-full py-2 pl-5 pr-2">
+          <a href="#home" className="font-display text-lg font-bold tracking-tight">
+            GP<span className="text-amber">.</span>
+          </a>
 
-        <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className={`text-sm font-medium transition-colors hover:text-accent ${
-                activeSection === link.href.substring(1) ? "text-accent" : "text-foreground/80"
-              }`}
+          <ul className="hidden items-center gap-1 md:flex">
+            {links.map((l) => {
+              const isActive = active === l.href.slice(1);
+              return (
+                <li key={l.href} className="relative">
+                  <a
+                    href={l.href}
+                    className={`relative z-10 block rounded-full px-4 py-2 text-sm transition-colors ${
+                      isActive ? "text-ink" : "text-cream/70 hover:text-cream"
+                    }`}
+                  >
+                    {l.name}
+                  </a>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-amber to-coral"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right font-mono text-[10px] uppercase leading-tight tracking-widest text-mute sm:block">
+              <div className="flex items-center justify-end gap-1.5 text-cream">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-mint" />
+                </span>
+                Open to work
+              </div>
+              {time ? `Chennai · ${time}` : "Chennai"}
+            </div>
+            <a
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden rounded-full bg-cream px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-amber sm:block"
             >
-              {link.name}
-            </Link>
-          ))}
-        </div>
+              Résumé
+            </a>
+            <button
+              aria-label="Toggle menu"
+              onClick={() => setOpen((o) => !o)}
+              className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full bg-white/5 md:hidden"
+            >
+              <span className={`h-px w-4 bg-cream transition-transform ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
+              <span className={`h-px w-4 bg-cream transition-transform ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
+            </button>
+          </div>
+        </nav>
+      </motion.header>
 
-        <div className="flex flex-col items-end md:items-start group cursor-default">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent"></span>
-            </span>
-            <span className="text-xs font-mono font-bold uppercase tracking-widest text-foreground group-hover:text-accent transition-colors duration-300">
-              Available
-            </span>
-          </div>
-          <div className="text-[10px] font-mono text-foreground/50 mt-1 uppercase tracking-widest">
-            {time ? `IND // ${time}` : "SYNCING..."}
-          </div>
-        </div>
-      </div>
-    </nav>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ clipPath: "circle(0% at 90% 5%)" }}
+            animate={{ clipPath: "circle(150% at 90% 5%)" }}
+            exit={{ clipPath: "circle(0% at 90% 5%)" }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-40 flex flex-col justify-center gap-6 bg-ink-2 px-8 md:hidden"
+          >
+            {links.map((l, i) => (
+              <motion.a
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                initial={{ y: 40, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.15 + i * 0.06 }}
+                className="font-display text-5xl font-bold"
+              >
+                {l.name}
+                <span className="text-amber">.</span>
+              </motion.a>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

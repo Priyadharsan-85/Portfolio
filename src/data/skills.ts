@@ -1,30 +1,9 @@
-import { SiReact, SiNextdotjs, SiTypescript, SiTailwindcss, SiNodedotjs, SiExpress, SiPostgresql, SiMongodb, SiGit, SiDocker, SiFigma } from "react-icons/si";
-
-export const skills = [
-  {
-    category: "Frontend",
-    items: [
-      { name: "React", Icon: SiReact },
-      { name: "Next.js", Icon: SiNextdotjs },
-      { name: "TypeScript", Icon: SiTypescript },
-      { name: "TailwindCSS", Icon: SiTailwindcss },
-    ],
-  },
-  {
-    category: "Backend",
-    items: [
-      { name: "Node.js", Icon: SiNodedotjs },
-      { name: "Express", Icon: SiExpress },
-      { name: "PostgreSQL", Icon: SiPostgresql },
-      { name: "MongoDB", Icon: SiMongodb },
-    ],
-  },
-  {
-    category: "Tools",
-    items: [
-      { name: "Git", Icon: SiGit },
-      { name: "Docker", Icon: SiDocker },
-      { name: "Figma", Icon: SiFigma },
-    ],
-  },
+export const skillGroups = [
+  { label: "Languages", items: ["TypeScript", "JavaScript", "Java", "Python", "C++", "Solidity"] },
+  { label: "Frontend & Mobile", items: ["React", "Next.js", "React Native", "Tailwind", "Vite", "Three.js"] },
+  { label: "Backend & Realtime", items: ["Node.js", "Express", "Spring Boot", "Flask", "Socket.IO", "Yjs"] },
+  { label: "Data", items: ["PostgreSQL", "MongoDB", "Redis", "Supabase", "Firebase", "ClickHouse"] },
+  { label: "DevOps", items: ["Docker", "GitHub Actions", "Nginx", "Cloudflare", "Vercel", "Grafana"] },
 ];
+
+export const allSkills = skillGroups.flatMap((g) => g.items);

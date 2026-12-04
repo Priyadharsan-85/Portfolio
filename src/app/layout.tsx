@@ -1,37 +1,35 @@
-import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Syne, Manrope, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import SmoothScroll from "@/components/SmoothScroll";
+import Cursor from "@/components/ui/Cursor";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-});
+const syne = Syne({ subsets: ["latin"], variable: "--font-syne", weight: ["500", "600", "700", "800"] });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-  title: "G Priyadharsan | Full Stack Developer",
-  description: "Portfolio of G Priyadharsan, Full Stack Developer building fast, scalable, and beautiful web experiences.",
+  title: "G Priyadharsan — Full Stack Developer",
+  description:
+    "Portfolio of G Priyadharsan, a full stack developer from Chennai building developer tools, real-time apps and AI agents.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#07080f",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body
-        className={`${inter.variable} ${spaceGrotesk.variable} antialiased bg-background text-foreground selection:bg-accent selection:text-background`}
-      >
-        <Navbar />
-        {children}
-        <Footer />
+    <html lang="en">
+      <body className={`${syne.variable} ${manrope.variable} ${jetbrains.variable} antialiased`}>
+        <div className="aurora" aria-hidden />
+        <div className="grain" aria-hidden />
+        <SmoothScroll>
+          <Cursor />
+          <Navbar />
+          {children}
+        </SmoothScroll>
       </body>
     </html>
   );

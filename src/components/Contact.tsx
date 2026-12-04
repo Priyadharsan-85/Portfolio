@@ -1,8 +1,16 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FiGithub, FiLinkedin, FiMail, FiCheck, FiX } from "react-icons/fi";
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
+import { FiArrowUpRight, FiCheck, FiGithub, FiLinkedin, FiX } from "react-icons/fi";
+import { profile } from "@/data/profile";
+import Magnetic from "./ui/Magnetic";
+import SectionHeading from "./ui/SectionHeading";
+
+const field =
+  "peer w-full border-b border-line bg-transparent pb-3 pt-6 text-lg text-cream outline-none transition-colors placeholder-transparent focus:border-amber";
+const label =
+  "pointer-events-none absolute left-0 top-6 text-lg text-mute transition-all peer-focus:top-0 peer-focus:text-xs peer-focus:tracking-widest peer-focus:text-amber peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:tracking-widest";
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -17,18 +25,12 @@ export default function Contact() {
     setIsSuccess(false);
 
     const formData = new FormData(e.currentTarget);
-    
-    // NOTE: Access Key is securely fetched from environment variables
-    formData.append("access_key", process.env.NEXT_PUBLIC_WEB3FORMS_KEY || ""); 
+    // Access key comes from the environment (Web3Forms)
+    formData.append("access_key", process.env.NEXT_PUBLIC_WEB3FORMS_KEY || "");
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: formData,
-      });
-
+      const response = await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData });
       const data = await response.json();
-
       if (data.success) {
         setIsSuccess(true);
         formRef.current?.reset();
@@ -44,81 +46,120 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="py-32 relative">
-      <div className="container mx-auto px-6 md:px-12 flex flex-col items-center justify-center text-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <h2 className="text-6xl md:text-8xl font-heading font-black tracking-tighter uppercase mb-8">
-            Let&apos;s Build <br className="hidden md:block" />
-            <span className="text-accent">Something.</span>
-          </h2>
-          
-          <p className="text-xl md:text-2xl font-mono text-foreground/60 mb-16 max-w-2xl mx-auto">
-            Ready to bring your ideas to reality? Drop me a message and let&apos;s craft an experience.
-          </p>
+    <section id="contact" className="relative overflow-hidden pb-10 pt-32 md:pt-44">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/3 h-[600px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-r from-coral/20 via-amber/10 to-sky/15 blur-[120px]"
+      />
+      <div className="relative mx-auto max-w-7xl px-6 md:px-10">
+        <SectionHeading index="04" kicker="Contact" title="Let's build" accent="something." />
 
-          <form ref={formRef} className="w-full max-w-2xl mx-auto flex flex-col gap-6 text-left mb-20" onSubmit={handleSubmit}>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="name" className="font-mono text-sm uppercase tracking-widest text-foreground/60 focus-within:text-accent transition-colors">Name</label>
-              <input type="text" id="name" name="name" className="bg-background border-2 border-border p-4 text-foreground font-mono focus:outline-none focus:border-accent transition-colors w-full placeholder:text-foreground/20" placeholder="YOUR NAME" required />
+        <div className="grid gap-16 lg:grid-cols-[1fr_1.1fr]">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="flex flex-col justify-between gap-10"
+          >
+            <p className="max-w-md text-xl leading-relaxed text-mute">
+              Open to internships, collaborations and interesting problems. Drop a message and I&apos;ll get back
+              to you soon.
+            </p>
+            <div className="flex flex-wrap gap-4">
+              {[
+                { href: profile.github, label: "GitHub", Icon: FiGithub },
+                { href: profile.linkedin, label: "LinkedIn", Icon: FiLinkedin },
+                { href: profile.resume, label: "Résumé", Icon: FiArrowUpRight },
+              ].map(({ href, label: l, Icon }) => (
+                <Magnetic key={l}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors hover:border-amber/50 hover:text-amber"
+                  >
+                    <Icon /> {l}
+                  </a>
+                </Magnetic>
+              ))}
             </div>
-            
-            <div className="flex flex-col gap-2">
-              <label htmlFor="email" className="font-mono text-sm uppercase tracking-widest text-foreground/60 focus-within:text-accent transition-colors">Email</label>
-              <input type="email" id="email" name="email" className="bg-background border-2 border-border p-4 text-foreground font-mono focus:outline-none focus:border-accent transition-colors w-full placeholder:text-foreground/20" placeholder="YOUR@EMAIL.COM" required />
+          </motion.div>
+
+          <motion.form
+            ref={formRef}
+            onSubmit={handleSubmit}
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.1 }}
+            className="glass flex flex-col gap-8 rounded-[28px] p-8 md:p-10"
+          >
+            <div className="grid gap-8 md:grid-cols-2">
+              <div className="relative">
+                <input id="name" name="name" required placeholder="Name" className={field} />
+                <label htmlFor="name" className={label}>
+                  Your name
+                </label>
+              </div>
+              <div className="relative">
+                <input id="email" name="email" type="email" required placeholder="Email" className={field} />
+                <label htmlFor="email" className={label}>
+                  Email
+                </label>
+              </div>
             </div>
-            
-            <div className="flex flex-col gap-2">
-              <label htmlFor="message" className="font-mono text-sm uppercase tracking-widest text-foreground/60 focus-within:text-accent transition-colors">Message</label>
-              <textarea id="message" name="message" rows={5} className="bg-background border-2 border-border p-4 text-foreground font-sans focus:outline-none focus:border-accent transition-colors resize-none w-full placeholder:text-foreground/20" placeholder="Let's craft an experience..." required></textarea>
+            <div className="relative">
+              <textarea id="message" name="message" rows={4} required placeholder="Message" className={`${field} resize-none`} />
+              <label htmlFor="message" className={label}>
+                Tell me about your project
+              </label>
             </div>
 
             {error && (
-              <div className="p-4 border border-red-500 bg-red-500/10 text-red-500 font-mono text-sm flex items-center gap-2">
+              <div className="flex items-center gap-2 rounded-xl border border-rose/50 bg-rose/10 p-4 text-sm text-rose">
                 <FiX className="shrink-0" /> {error}
               </div>
             )}
-
             {isSuccess && (
-              <div className="p-4 border border-accent bg-accent/10 text-accent font-mono text-sm flex items-center gap-2">
-                <FiCheck className="shrink-0" /> Message sent successfully! I&apos;ll get back to you soon.
+              <div className="flex items-center gap-2 rounded-xl border border-mint/50 bg-mint/10 p-4 text-sm text-mint">
+                <FiCheck className="shrink-0" /> Message sent! I&apos;ll get back to you soon.
               </div>
             )}
-            
-            <button 
-              type="submit" 
+
+            <button
+              type="submit"
               disabled={isSubmitting}
-              className={`mt-4 px-8 py-4 ${isSubmitting ? 'bg-border text-foreground/50 cursor-not-allowed' : 'bg-accent text-background hover:bg-accent-hover hover:shadow-[0_0_30px_rgba(0,255,135,0.6)] shadow-[0_0_20px_rgba(0,255,135,0.3)]'} font-bold text-lg uppercase tracking-wider transition-colors flex items-center justify-center gap-3 w-full group`}
+              className="group relative flex items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-amber to-coral px-8 py-4 font-semibold text-ink transition-opacity disabled:opacity-50"
             >
-              {isSubmitting ? (
-                <>Sending...</>
-              ) : (
-                <>
-                  <FiMail className="group-hover:-rotate-12 transition-transform duration-300" />
-                  Send Message
-                </>
-              )}
+              <span className="absolute inset-0 -translate-x-full bg-white/30 transition-transform duration-700 group-hover:translate-x-full" />
+              {isSubmitting ? "Sending…" : "Send message"}
+              {!isSubmitting && <FiArrowUpRight className="transition-transform group-hover:rotate-45" />}
             </button>
-          </form>
-
-          <div className="flex gap-8 justify-center">
-            <a href="https://github.com/Priyadharsan-85" target="_blank" rel="noopener noreferrer" className="p-4 bg-card border border-border hover:border-accent hover:text-accent transition-all duration-300 hover:-translate-y-2">
-              <FiGithub size={32} />
-            </a>
-            <a href="https://www.linkedin.com/in/g-priyadharsan-42436a315?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener noreferrer" className="p-4 bg-card border border-border hover:border-accent hover:text-accent transition-all duration-300 hover:-translate-y-2">
-              <FiLinkedin size={32} />
-            </a>
-
-          </div>
-        </motion.div>
+          </motion.form>
+        </div>
       </div>
 
-      <div className="absolute top-1/2 left-10 w-96 h-96 bg-accent opacity-[0.02] rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 right-10 w-[500px] h-[500px] bg-accent opacity-[0.02] rounded-full blur-[100px] pointer-events-none" />
+      <footer className="relative mx-auto mt-32 max-w-7xl px-6 md:px-10">
+        <div className="select-none overflow-hidden">
+          <motion.div
+            initial={{ y: "60%" }}
+            whileInView={{ y: "0%" }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+            className="text-outline font-display text-[19vw] font-extrabold leading-[0.8] tracking-[-0.05em] lg:text-[14.5rem]"
+          >
+            Priyadharsan
+          </motion.div>
+        </div>
+        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 font-mono text-xs text-mute md:flex-row">
+          <span>© {new Date().getFullYear()} {profile.name}</span>
+          <span>Designed & built in Chennai · Next.js · Three.js</span>
+          <a href="#home" className="transition-colors hover:text-amber">
+            Back to top ↑
+          </a>
+        </div>
+      </footer>
     </section>
   );
 }
