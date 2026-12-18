@@ -17,6 +17,22 @@
 
 Smooth scrolling is powered by **Lenis**; a custom cursor, scroll progress bar, film grain and an aurora background tie it together. Reduced-motion preferences are respected.
 
+## Space-to-Earth journey
+
+As you scroll, a full-screen Three.js scene behind the page flies the camera from deep space to the ground above Chennai, one stage per section:
+
+| Section | Stage | Altitude |
+| --- | --- | --- |
+| Home | Deep space | ~360,000 km |
+| About | Lunar flyby | ~154,000 km |
+| Work | Low Earth orbit (with a satellite) | ~10,000 km |
+| Stack | Atmospheric entry (re-entry plasma) | ~2,900 km |
+| Contact | Pre-dawn above Chennai, city lights on | ~1,150 km |
+
+- Code: `src/components/journey/`. `path.ts` holds the flight path, Earth orientation and sun position. `SpaceScene.tsx` holds the scene. `Journey.tsx` holds the HUD, including clickable waypoints on wide screens.
+- The camera shake and plasma are turned off when the user prefers reduced motion. Phones and low-core devices get fewer particles and a lower resolution.
+- The Earth textures in `public/space/` are NASA Blue Marble / Black Marble imagery, taken from the examples of the MIT-licensed `three-globe` package. See `public/space/CREDITS.txt`.
+
 ## Stack
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript
