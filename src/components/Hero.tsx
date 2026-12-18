@@ -7,8 +7,6 @@ import { profile } from "@/data/profile";
 import { allSkills } from "@/data/skills";
 import Magnetic from "./ui/Magnetic";
 
-const SHAPE_LABELS = ["I write code", "ship it to the web", "keep evolving", "untangle hard systems", "that's me"];
-
 const HeroScene = dynamic(() => import("./three/HeroScene"), {
   ssr: false,
   loading: () => (
@@ -29,7 +27,8 @@ export default function Hero() {
   const sceneScale = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
 
   const [roleIdx, setRoleIdx] = useState(0);
-  const [shape, setShape] = useState(0);
+  const [boosts, setBoosts] = useState(0);
+  const thrust = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const id = setInterval(() => setRoleIdx((i) => (i + 1) % profile.roles.length), 2800);
     return () => clearInterval(id);
@@ -132,7 +131,7 @@ export default function Hero() {
           </motion.div>
         </motion.div>
 
-        {/* interactive particle sculpture */}
+        {/* the ship for the journey: steer with the cursor, click to boost */}
         <motion.div
           style={{ scale: sceneScale }}
           initial={{ opacity: 0 }}
@@ -143,23 +142,22 @@ export default function Hero() {
         >
           {/* feather the canvas edges so the scene melts into the page */}
           <div className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_78%)]">
-            <HeroScene progress={scrollYProgress} active={inView} onShape={setShape} />
+            <HeroScene progress={scrollYProgress} active={inView} thrustRef={thrust} onBoost={() => setBoosts((b) => b + 1)} />
           </div>
           <div className="pointer-events-none absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 whitespace-nowrap">
             <div className="flex items-center gap-3 font-mono text-xs text-cream/80">
-              <span className="text-amber">{String(shape + 1).padStart(2, "0")}</span>
-              <span className="flex gap-1">
-                {SHAPE_LABELS.map((_, i) => (
-                  <span key={i} className={`h-[3px] rounded-full transition-all duration-500 ${i === shape ? "w-6 bg-amber" : "w-2 bg-white/20"}`} />
-                ))}
+              <span className="text-amber">GP-01</span>
+              <span className="text-mute">thrust</span>
+              <span className="relative h-[3px] w-20 overflow-hidden rounded-full bg-white/15">
+                <span ref={thrust} className="absolute inset-0 origin-left rounded-full bg-gradient-to-r from-amber to-coral" style={{ transform: "scaleX(0.28)" }} />
               </span>
               <AnimatePresence mode="wait">
-                <motion.span key={shape} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}>
-                  {SHAPE_LABELS[shape]}
+                <motion.span key={boosts} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}>
+                  {boosts === 0 ? "ready for launch" : `boost ×${boosts}`}
                 </motion.span>
               </AnimatePresence>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-mute">click to morph · move to disturb</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-mute">move to steer · click to boost</span>
           </div>
         </motion.div>
       </div>

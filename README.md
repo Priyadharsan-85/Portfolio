@@ -9,7 +9,7 @@
 
 | Section | What it does |
 | --- | --- |
-| **Hero** | An interactive particle sculpture: 7,000 glowing particles that morph between `</>`, a globe, a DNA helix, a knot and my initials. They scatter away from your cursor, morph on click and burst apart as you scroll down. |
+| **Hero** | Your ship for the journey: a small 3D spacecraft built in code. Move the cursor to steer it (it banks into turns), click to fire the boosters (exhaust flares, stars streak past, the lens widens), and scroll to tip its nose down toward Earth. |
 | **About** | Scroll-scrubbed bio text, count-up stats, a 3D tilt photo card, experience, education and highlights. |
 | **Work** | Featured GitHub projects in a pinned, horizontally scrolling gallery of 3D tilt cards (stars, language and last push pulled live from the GitHub API, revalidated hourly). Click a card to open its case study: the problem, what it does, an animated architecture diagram with data flowing along each connection, and app screenshots in device frames. |
 | **Stack** | A draggable 3D sphere of technologies around a distorted glowing core. |
